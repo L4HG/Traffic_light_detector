@@ -1,5 +1,5 @@
-﻿from os import listdir
-from os.path import isfile, join
+from os import listdir
+from os.path import isdir, isfile, join
 from collections import deque
 import math
 import argparse
@@ -196,18 +196,22 @@ def find_traffic_light(video_file):
     cap.release()
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("-f", "--folder", required=False, help="path to videos directory")
+    ap = argparse.ArgumentParser(
+        description="Detect traffic lights in .avi clips using OpenCV color masks."
+    )
+    ap.add_argument(
+        "-f", "--folder",
+        default="videos",
+        help="directory of .avi files to scan (default: ./videos)",
+    )
     args = vars(ap.parse_args())
 
-    #путь по умолчанию к видеофайлам
-    mypath = '/Users/kirillovchinnikov/Downloads/testset/'
-
-    if args['folder'] is not None:
-        mypath = args['folder']
+    mypath = args["folder"]
+    if not isdir(mypath):
+        ap.error("video directory not found: {0}".format(mypath))
     print(mypath)
     #берем все файлы с разрешением .avi и начинаем работу с ними
     file_list = [f for f in listdir(mypath) if isfile(join(mypath, f)) and f.split('.')[-1] == 'avi']
     for file_name in file_list:
-        find_traffic_light(mypath + file_name)
+        find_traffic_light(join(mypath, file_name))
 
